@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      # 启用BuildKit缓存
+      cache_from:
+        - ennerge-detector:latest
+    container_name: ennerge-detector
+    restart: unless-stopped
+    network_mode: "host"
+    # 临时使用特权模式测试权限问题
+    privileged: true
+    volumes:
+      # 开发时可以挂载代码目录进行热重载（生产环境建议移除）
+      # - ./app:/app/app
+      - ./config:/app/config
+      - ./models:/app/models
+      # 添加pip缓存卷来加速重复构建
+      - pip-cache:/root/.cache/pip
+    environment:
+      - DEBUG=True
+      - LOG_LEVEL=INFO
+      - HOST=0.0.0.0
+      - PORT=5300
+      - DEFAULT_RTSP_URL=rtsp://10.112.7.81:554/live/ch4_1
+      - API_KEY=jingyingnengyuanjiance
+      # 解决FFmpeg线程锁问题
+      - OPENCV_FFMPEG_CAPTURE_OPTIONS=rtsp_transport;tcp|rtsp_flags;prefer_tcp
+      - OPENCV_VIDEOIO_PRIORITY_FFMPEG=0
+      - OPENCV_VIDEOIO_DEBUG=1
+
+volumes:
+  pip-cache:
+    driver: local

@@ -1,0 +1,2 @@
+# 此文件用于确保models目录被Git跟踪
+# 模型文件本身应该被.gitignore排除
