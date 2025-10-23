@@ -7,29 +7,35 @@ from dotenv import load_dotenv
 # 加载环境变量
 load_dotenv()
 
+# 导入配置
+from app.config import get_settings
+
+# 获取配置实例
+settings = get_settings()
+
 # 配置日志
-log_level = os.getenv("LOG_LEVEL", "INFO")
 logging.basicConfig(
-    level=getattr(logging, log_level),
+    level=getattr(logging, settings.log_level),
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
 )
 logger = logging.getLogger(__name__)
 
-# 导入路由
-from app.api.routes import detection_router, camera_router, system_router, logs_router
+# 导入新的控制器路由
+from app.api.controllers import detection_router, camera_router, system_router, logs_router
 from app.api.auth import api_key_auth
 
 # 创建FastAPI应用
 app = FastAPI(
-    title="教室人体检测系统",
-    description="基于计算机视觉的教室人体检测系统API",
-    version="1.0.0",
+    title=settings.app_name,
+    description=settings.app_description,
+    version=settings.app_version,
+    debug=settings.debug,
 )
 
 # 配置CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # 在生产环境中应该限制来源
+    allow_origins=settings.cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -87,8 +93,9 @@ async def shutdown_event():
 if __name__ == "__main__":
     import uvicorn
     
-    host = os.getenv("HOST", "0.0.0.0")
-    port = int(os.getenv("PORT", 8000))
-    debug = os.getenv("DEBUG", "False").lower() == "true"
-    
-    uvicorn.run("app.main:app", host=host, port=port, reload=debug)
+    uvicorn.run(
+        "app.main:app", 
+        host=settings.host, 
+        port=settings.port, 
+        reload=settings.debug
+    )

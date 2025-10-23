@@ -54,3 +54,23 @@ models/*.pt
 # 操作系统
 .DS_Store
 Thumbs.db
+
+# 运行时文件
+nohup.out
+*.pid
+
+# 配置文件（实际使用的）
+.env
+
+# 临时文件
+*.tmp
+*.temp
+
+# 测试输出
+.pytest_cache/
+test-results/
+
+# 数据库文件（如果将来使用）
+*.db
+*.sqlite
+*.sqlite3
